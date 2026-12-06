@@ -1,58 +1,57 @@
-let users = [
-    {
-        login: "samina",
-        password: "12345",
-        name: "Samina"
-    },
-    {
-        login: "alex",
-        password: "11111",
-        name: "Alex"
-    },
-    {
-        login: "Amira",
-        password: "22222",
-        name: "Amira"
-    },
-    {
-        login: "anna",
-        password: "33333",
-        name: "Anna"
-    },
-    {
-        login: "Odina",
-        password: "44444",
-        name: "Odina"
-    },
-    {
-        login: "Ipara",
-        password: "admin123",
-        name: "Admin"
-    }
-];
 
-let loginInput = document.querySelector('#loginInput');
-let passwordInput = document.querySelector('#passwordInput');
-let loginButton = document.querySelector('#loginButton');
-let message = document.querySelector('#message');
+const emeraldInput = document.querySelector('#emerald');
+const diamondInput = document.querySelector('#diamond');
+const goldInput = document.querySelector('#gold');
+const ironInput = document.querySelector('#iron');
+const netheriteInput = document.querySelector('#netherite');
 
-let loginUser = () => {
-    let login = loginInput.value.trim();
-    let password = passwordInput.value.trim();
-
-    let user = users.find(user => 
-        user.login === login && user.password === password
-    );
-
-    if (user) {
-        message.innerHTML = `lобро пожаловать босс, ${user.name}вы самая лучшая!`;
-        message.style.background = "#dcfce7";
-        message.style.color = "#166534";s
-    } else {
-        message.innerHTML = "Неверный логин или пароль повелитель";
-        message.style.background = "#fee2e2";
-        message.style.color = "#991b1b";
-    }
+const inputs = {
+    emerald: emeraldInput,
+    diamond: diamondInput,
+    gold: goldInput,
+    iron: ironInput,
+    netherite: netheriteInput
 };
 
-loginButton.addEventListener("click", loginUser);
+const converter = (element, type) => {
+    element.oninput = async () => {
+        try {
+            const response = await fetch('converter.json');
+
+            if (!response.ok) {
+                throw new Error('Network error');
+            }
+
+            const data = await response.json();
+
+            if (element.value === '') {
+                Object.values(inputs).forEach(input => {
+                    input.value = '';
+                });
+                return;
+            }
+
+            const amount = Number(element.value);
+
+            if (!Number.isFinite(amount) || amount < 0) {
+                return;
+            }
+
+            for (const currency in inputs) {
+                if (currency !== type) {
+                    inputs[currency].value =
+                        (amount * data[type] / data[currency]).toFixed(2);
+                }
+            }
+
+        } catch (error) {
+            console.error('Ошибка в коде', error);
+        }
+    };
+};
+
+converter(emeraldInput, 'emerald');
+converter(diamondInput, 'diamond');
+converter(goldInput, 'gold');
+converter(ironInput, 'iron');
+converter(netheriteInput, 'netherite');
